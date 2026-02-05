@@ -1,0 +1,48 @@
+# Veeva Vault Bulk Export Configuration
+
+# Study selection (study names - will be resolved to IDs)
+studies:
+  - "CLIN-101"
+  - "CLIN-102"
+  # Add more study names as needed
+
+# Export parameters
+export:
+  source: true          # Export source files
+  renditions: false     # Do not export PDF renditions
+  text: false           # Do not export text versions
+  document_status: "Steady"  # Filter documents by status (e.g., "Steady", "Approved")
+
+# Metadata fields to capture in VQL query and manifest
+# Note: id, major_version_number__v, minor_version_number__v are always included
+metadata_fields:
+  - name__v
+  - filename__v
+  - ftp_source_location__v
+  - study__v
+  - type__v
+  - subtype__v
+  - classification__v
+  - format__v
+  - document_number__v
+
+# File naming pattern (supports field substitution)
+# Available fields: any field from metadata_fields above
+# Missing fields will be replaced with "UNKNOWN"
+file_naming_pattern: "{type__v}_{subtype__v}_{classification__v}"
+
+# Output settings
+output:
+  directory: "./output"                      # Where to save downloaded files
+  manifest_file: "./output/manifest.csv"     # CSV manifest of all downloads
+  error_log: "./logs/errors.log"             # Error log file
+  resume_state_file: "./logs/.resume_state.json"  # Resume state for interrupted runs
+
+# Operational parameters
+operation:
+  batch_size: 10000                # Max documents per extraction job (Veeva limit)
+  polling_interval_seconds: 10     # How often to check job status
+  download_threads: 10             # Concurrent download workers (Veeva max)
+  log_level: "INFO"                # Logging level: DEBUG, INFO, WARNING, ERROR
+  retry_attempts: 3                # How many times to retry failed API calls
+  retry_backoff_seconds: 5         # Initial backoff for retries (exponential)
